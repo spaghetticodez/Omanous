@@ -148,7 +148,7 @@ BarWidget {
       var d = JSON.parse(text)
       killed = (d.killed || []).length
     } catch (e) {}
-    root.notify("OmaControl", "Enforced rules — " + killed + " process(es) matched", "normal")
+    root.notify(Model.APP_NAME, "Enforced rules — " + killed + " process(es) matched", "normal")
   }
 
   // ---- Desktop notifications
@@ -156,7 +156,7 @@ BarWidget {
   function notify(headline, body, urgency) {
     if (!root.bar || !root.bar.run) return
     var u = Util.shellQuote(urgency || root.alertUrgency)
-    var appName = Util.shellQuote("OmaControl")
+    var appName = Util.shellQuote(Model.APP_NAME)
     var headlineQ = Util.shellQuote(headline)
     var bodyQ = body ? " " + Util.shellQuote(body) : ""
     root.bar.run("omarchy-notification-send --app-name " + appName + " -u " + u + " " + headlineQ + bodyQ)
@@ -485,9 +485,9 @@ BarWidget {
                  ? (root.bar && root.bar.urgent ? root.bar.urgent : Color.urgent)
                  : root.health.level === "warn" ? root.warnColor : root.bellColor
     tooltipText: {
-      if (!root.ready) return "OmaControl — loading..."
+      if (!root.ready) return Model.APP_NAME + " — loading..."
       var d = root.lastData || {}
-      var tip = "OmaControl\n"
+      var tip = Model.APP_NAME + "\n"
       tip += "CPU: " + Model.fmtPct(d.cpu_pct) + "  " + Model.fmtTemp(d.cpu_temp) + "\n"
       tip += "RAM: " + Model.fmtMem(d.mem_used_mb) + " / " + Model.fmtMem(d.mem_total_mb) + "\n"
       tip += "GPU: " + Model.fmtPct(d.gpu_pct) + "  " + Model.fmtTemp(d.gpu_temp) + "\n"
@@ -584,7 +584,8 @@ BarWidget {
       }
 
       Text {
-        text: "OmaControl"
+        textFormat: Text.PlainText
+        text: Model.APP_NAME
         color: Qt.darker(root.barFg, 1.4)
         font.family: root.bar ? root.bar.fontFamily : Style.font.family
         font.pixelSize: Style.font.caption

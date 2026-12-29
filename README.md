@@ -1,16 +1,18 @@
-# OmaControl
+# Omanous
 
 A task manager in your Omarchy top bar: live CPU, memory, GPU, disk and
 network stats, per-app history, process control, and alerts when an app uses
 your camera, microphone or location.
 
-<img width="1600" height="1120" alt="OmaControl preview" src="https://github.com/user-attachments/assets/df68baa0-a1b8-4d63-8e0e-78bf6dcaf091" />
+<img width="1600" height="1120" alt="Omanous preview" src="https://github.com/user-attachments/assets/df68baa0-a1b8-4d63-8e0e-78bf6dcaf091" />
 
 This is a fork of [Davedes83/OmaControl](https://github.com/Davedes83/OmaControl)
 with performance, privacy and accuracy fixes (see below).
 
-**Tested on Omarchy 4.6.3** (2026-12-24). This fork keeps the OmaControl
-name and plugin ID and selectively backports fixes from upstream.
+**Tested on Omarchy 4.6.3** (2026-12-24). Renamed from OmaControl in 1.1.0.
+The plugin ID (`davedes.omcontrol`), the `omcontrol` command and the data
+folder are unchanged, so updates keep working. Fixes from upstream are
+backported selectively.
 
 ## Install
 

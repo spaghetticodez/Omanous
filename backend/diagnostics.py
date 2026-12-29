@@ -100,7 +100,7 @@ def drive_state(run, now):
 
 def _toast(title, msg):
     try:
-        subprocess.run(['notify-send', '-a', 'OmaControl', '-u', 'critical', title, msg], check=False,
+        subprocess.run(['notify-send', '-a', 'Omanous', '-u', 'critical', title, msg], check=False,
                        timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
         pass

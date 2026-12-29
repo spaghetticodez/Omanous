@@ -3,6 +3,9 @@
 
 .pragma library
 
+// The fork's display name. The plugin id, CLI and paths keep "omcontrol".
+var APP_NAME = "Omanous"
+
 // Coalesce edits before start; edits after stdin closes wait for the next
 // process. Never terminate a writer or replay an unrelated, stale setting.
 function queuePrefs(proc, changes) {

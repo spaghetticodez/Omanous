@@ -701,7 +701,7 @@ PanelWindow {
       case "service_launch": return "A system service was launched."
       case "app_update": return "An installed application was updated."
       default:
-        if (kind.indexOf("user_") === 0) return "A manual action (allow, disable or enable) taken from the OmaControl UI."
+        if (kind.indexOf("user_") === 0) return "A manual action (allow, disable or enable) taken from the " + Model.APP_NAME + " UI."
         return (kind || "System event") + " was logged by the system monitor."
     }
   }
@@ -1447,7 +1447,7 @@ PanelWindow {
           anchors.right: parent.right
           anchors.rightMargin: Style.space(18)
           anchors.verticalCenter: parent.verticalCenter
-          title: "OmaControl"
+          title: Model.APP_NAME
           // Uppercased meta line (letterSpacing comes from PanelHero) carries the
           // rotating tagline, so the header reads with the same rhythm as the
           // first-party Omarchy panels.
@@ -2621,7 +2621,8 @@ PanelWindow {
             Text {
               width: parent.width
               wrapMode: Text.WordWrap
-              text: "Choose which stats appear in the OmaControl bar icon. Selection order matches the bar label order."
+              textFormat: Text.PlainText
+              text: "Choose which stats appear in the " + Model.APP_NAME + " bar icon. Selection order matches the bar label order."
               color: root.dim1
               font.family: root.contentFontFamily
               font.pixelSize: Style.font.caption

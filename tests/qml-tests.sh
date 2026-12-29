@@ -38,6 +38,18 @@ for c in $(sed -n 's/^  component \([A-Za-z]*\):.*/\1/p' "$window"); do
   [ "$(grep -c "\\b$c\\b" "$window")" -gt 1 ] || unused="$unused $c"
 done
 check_eq "window: every inline component is used" "" "$unused"
+# The fork's display name lives in one place. The plugin id, the CLI and
+# the data paths keep the original name, so an update never moves anything.
+name=$(sed -n 's/^var APP_NAME = "\(.*\)"$/\1/p' "$DIR/../Model.js")
+check_run "name: one display name, set" test -n "$name"
+check_eq "name: the manifest shows the same name twice" 2 \
+  "$(grep -c -E "\"(name|displayName)\": \"$name\"" "$DIR/../manifest.json")"
+check_eq "name: the plugin id did not change" 1 \
+  "$(grep -c '"id": "davedes.omcontrol"' "$DIR/../manifest.json")"
+check_eq "name: no window or bar string still says OmaControl, except the author's donation line" 1 \
+  "$(grep -c '"[^"]*OmaControl[^"]*"' "$window" "$widget" | awk -F: '{ n += $2 } END { print n }')"
+check_eq "name: both python senders use it" 2 \
+  "$(cat "$DIR/../backend/diagnostics.py" "$DIR/../backend/sql-ins.py" | grep -c -E "['\"]-a['\"], ['\"]$name['\"]")"
 
 check_run "health: one chip carries fans, drives and collector cost; its panel opens on click and closes on Escape, tab change and window close" \
   awk '/readonly property var health: Model.healthSummary\(root.sample\)/ { summary = 1 }

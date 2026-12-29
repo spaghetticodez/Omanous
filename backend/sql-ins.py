@@ -96,7 +96,7 @@ def fire_toast(sens, body):
 
     try:
         subprocess.run(
-            ["notify-send", "-a", "OmaControl", TOAST_SUMMARY.get(sens, sens), body, "-u", "normal"],
+            ["notify-send", "-a", "Omanous", TOAST_SUMMARY.get(sens, sens), body, "-u", "normal"],
             check=False,
             timeout=5,
             stdout=subprocess.DEVNULL,
