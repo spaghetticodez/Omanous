@@ -1,13 +1,14 @@
 # Omanous
 
-A task manager in your Omarchy top bar: live CPU, memory, GPU, disk and
-network stats, per-app history, process control, and alerts when an app uses
-your camera, microphone or location.
+A system monitor in your Omarchy top bar: live CPU, memory, GPU, disk and
+network stats, the health of fans, drives and temperatures, process control,
+and alerts when an app uses your camera, microphone or location.
 
-<img width="1600" height="1120" alt="Omanous preview" src="https://github.com/user-attachments/assets/df68baa0-a1b8-4d63-8e0e-78bf6dcaf091" />
+![Omanous: the Activity tab with live charts, the Health chip and the process list](preview.png)
 
 This is a fork of [Davedes83/OmaControl](https://github.com/Davedes83/OmaControl)
-with performance, privacy and accuracy fixes (see below).
+with performance, privacy and accuracy fixes and a hardware health panel
+(see below). Thanks to Davedes83 for the original.
 
 **Tested on Omarchy 4.6.3** (2026-12-24). Renamed from OmaControl in 1.1.0.
 The plugin ID (`davedes.omcontrol`), the `omcontrol` command and the data
@@ -174,10 +175,13 @@ and shfmt. Tests use throwaway data, never your real history.
 
 ## Credits
 
-OmaControl was created by **Davedes83**:
+Omanous is built on **OmaControl** by **Davedes83**:
 [github.com/Davedes83/OmaControl](https://github.com/Davedes83/OmaControl).
-Like the plugin? ♥️ it on the Omarchy Marketplace to help others find it,
-and support the author:
+The idea, the design and most of the interface are his. Thank you for
+making it and for sharing it under the MIT license.
+
+If you like this plugin, ♥️ the original OmaControl on the Omarchy
+Marketplace and support its author:
 
 <a href='https://ko-fi.com/O3N726LJT4' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi5.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 
