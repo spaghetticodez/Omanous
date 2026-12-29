@@ -17,7 +17,7 @@ backported selectively.
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/spaghetticodez/OmaControl.git --enable
+omarchy plugin add https://github.com/spaghetticodez/Omanous.git --enable
 ```
 
 Pick a bar section when asked. Update later with
