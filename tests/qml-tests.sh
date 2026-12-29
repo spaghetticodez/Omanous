@@ -480,6 +480,51 @@ assert.equal(Model.eventRole('system_mce_uc'), 'danger');
 assert.notEqual(Model.eventIcon('system_mce_uc'), Model.eventIcon('unheard_of'));
 JS
   check_eq "health: chip names the worst drive or a stopped fan, the panel lists every fan and drive" 0 "$?"
+  node - "$DIR/../Model.js" <<'JS'
+const fs = require('fs'), vm = require('vm'), assert = require('assert').strict;
+const Model = {};
+vm.runInNewContext(fs.readFileSync(process.argv[2], 'utf8').replace(/^\.pragma library/m, ''), Model);
+const esc = s => Model.escapeStep(s);
+assert.equal(esc({}), 'close');
+assert.equal(esc({drill: true}), 'drill');
+assert.equal(esc({drill: true, searchText: 'fire'}), 'search');
+assert.equal(esc({typing: true}), 'search');
+assert.equal(esc({typing: true, detailApp: {name: 'x'}}), 'detail');
+assert.equal(esc({detailApp: {name: 'x'}, eventDetail: {id: 1}}), 'eventDetail');
+assert.equal(esc({confirm: true, detailApp: {name: 'x'}, eventDetail: {id: 1}}), 'confirm');
+const rows = [{name: 'a'}, {name: 'b'}, {name: 'c'}];
+const mv = (name, d, list) => Model.moveSelection(list === undefined ? rows : list, name, d);
+assert.equal(mv('', 1), 'a');            // nothing selected: Down takes the first row
+assert.equal(mv('', -1), 'c');           // Up takes the last
+assert.equal(mv('a', 1), 'b');
+assert.equal(mv('b', -1), 'a');
+assert.equal(mv('a', -1), 'a');          // clamped, no wrap
+assert.equal(mv('a', 10), 'c');          // PageDown
+assert.equal(mv('gone', 1), 'a');        // the selected program exited
+assert.equal(mv('a', 1, []), '');
+assert.equal(mv('a', 1, null), '');
+assert.equal(Model.indexOfName(rows, 'c'), 2);
+assert.equal(Model.indexOfName(rows, 'zz'), -1);
+assert.equal(Model.indexOfName(null, 'a'), -1);
+JS
+  check_eq "keys: Escape undoes the topmost thing first; the selection follows a program name" 0 "$?"
+  check_run "keys: three Escape shortcuts, never two enabled at once" \
+    awk '/sequence: "Escape"/ { n++ }
+         /enabled: root.healthOpen$/ { a = 1 }
+         /enabled: root.rangeSummary !== null && !root.healthOpen$/ { b = 1 }
+         /enabled: root.open && !root.healthOpen && root.rangeSummary === null$/ { c = 1 }
+         END { exit !(n == 3 && a && b && c) }' "$window"
+  check_run "keys: tab digits and search never fire while typing or under a panel" \
+    awk '/sequence: "[1-5]"; enabled: root.open && !root.typing && !root.overlayOpen;/ { digits++ }
+         /sequences: \["\/", "Ctrl\+F"\]/ { find = 1 }
+         /readonly property bool listKeys: root.open && root.activeTab === 0 && !root.compact && !root.overlayOpen/ { list = 1 }
+         END { exit !(digits == 5 && find && list) }' "$window"
+  check_run "keys: a row and Enter open details the same way; Escape cancels the confirm bar like its button" \
+    awk '/onDetails: root.openDetails\(modelData\)/ { row = 1 }
+         /if \(at >= 0\) root.openDetails\(list\[at\]\)/ { key = 1 }
+         /onChosen: cb.cancel\(\)/ { chip = 1 }
+         /case "confirm": confirmBar.cancel\(\); break/ { esc = 1 }
+         END { exit !(row && key && chip && esc) }' "$window"
   # The window is created with the bar and stays loaded: nothing in it may
   # tick while it is closed.
   check_run "window: no timer runs unconditionally while it is closed" \

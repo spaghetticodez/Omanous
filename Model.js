@@ -326,6 +326,35 @@ function groupProcs(list) {
   return out
 }
 
+// ---- keyboard: what Escape undoes next, topmost first. The Health panel
+// and the range card keep their own Escape shortcuts.
+
+function escapeStep(s) {
+  if (s.confirm) return "confirm"
+  if (s.eventDetail) return "eventDetail"
+  if (s.detailApp) return "detail"
+  if (s.typing || s.searchText) return "search"
+  if (s.drill) return "drill"
+  return "close"
+}
+
+// The process list re-sorts on every sample, so the selection is a program
+// name, not a row number. Returns the name to select next.
+function moveSelection(list, name, delta) {
+  var n = list ? list.length : 0, at = -1
+  if (!n) return ""
+  for (var i = 0; i < n; i++)
+    if (list[i].name === name) { at = i; break }
+  if (at < 0) return list[delta > 0 ? 0 : n - 1].name
+  return list[Math.max(0, Math.min(n - 1, at + delta))].name
+}
+
+function indexOfName(list, name) {
+  for (var i = 0; list && i < list.length; i++)
+    if (list[i].name === name) return i
+  return -1
+}
+
 // ---- health on the bar: the minute pass's summary, passed on by each tick.
 // Only a problem is reported; an old summary says nothing about now.
 

@@ -49,6 +49,11 @@ Activity has one **Health** chip, right of the pressure pills. It reads
 with every fan, every drive and the collector's cost; a click elsewhere or
 Escape closes it.
 
+Keys in the window: **Esc** steps back (confirm bar, details, search, past
+moment) and then closes the window. **1** to **5** switch tabs, **Ctrl+F**
+(or **/**) jumps to the search field. On Activity, the arrow keys and
+PgUp/PgDn select a process and **Enter** opens its details.
+
 A problem also shows on the bar without opening the window: the widget's
 icon becomes a warning sign in amber (a warning) or red (a failure), and the
 tooltip names it. The bar reads the collector's once-a-minute summary.

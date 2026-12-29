@@ -187,6 +187,13 @@ PanelWindow {
   property real drillTs: 0
   property var rangeSummary: null
   property bool healthOpen: false
+  // Keyboard: the selected process (by name: rows re-sort on every sample).
+  property string selName: ""
+  readonly property var activeSearch: root.activeTab === 0 ? searchInput : root.activeTab === 1 ? appSearchInput
+                                     : root.activeTab === 3 ? eventSearchInput : null
+  readonly property bool typing: searchInput.activeFocus || appSearchInput.activeFocus || eventSearchInput.activeFocus
+  readonly property bool overlayOpen: root.healthOpen || root.rangeSummary !== null || root.detailApp != null
+                                      || root.eventDetail != null || confirmBar.visible
   property var filteredProcs: []
   property bool sampleProcRunning: false
   property var filteredApps: []
@@ -1377,8 +1384,37 @@ PanelWindow {
     root.loadNet(root.detailApp ? root.detailApp.name : "")
     root.loadProcDetail(root.detailApp ? root.detailApp.name : "")
   }
+  function openDetails(m) {
+    root.detailApp = ({ name: m.name, publisher: m.publisher, verified: m.verified, source: m.source,
+      desc: m.desc || "", exe: m.exe || "", pkg: m.pkg || "", perms: m.perms || [], disabled: m.disabled,
+      pids: root.pidsFor(m.name), cpu: m.cpu, mem: m.mem, instances: m.instances })
+  }
+  function stepBack() {
+    var f = root.activeSearch
+    switch (Model.escapeStep({ confirm: confirmBar.visible, eventDetail: root.eventDetail, detailApp: root.detailApp,
+                               typing: root.typing, searchText: f ? f.text : "", drill: root.drillProcs !== null })) {
+    case "confirm": confirmBar.cancel(); break
+    case "eventDetail": root.eventDetail = null; break
+    case "detail": root.detailApp = null; break
+    case "search": if (f) { f.text = ""; f.focus = false } break
+    case "drill": root.drillProcs = null; break
+    default: root.open = false
+    }
+  }
+  function moveSel(delta) {
+    var list = root.drillProcs !== null ? root.drillProcs : root.filteredProcs
+    root.selName = Model.moveSelection(list, root.selName, delta)
+    var at = Model.indexOfName(list, root.selName)
+    if (at >= 0) procList.positionViewAtIndex(at, ListView.Contain)
+  }
+  function openSel() {
+    var list = root.drillProcs !== null ? root.drillProcs : root.filteredProcs
+    var at = Model.indexOfName(list, root.selName)
+    if (at >= 0) root.openDetails(list[at])
+  }
   onOpenChanged: {
     root.healthOpen = false
+    root.selName = ""
     if (root.open) {
       if (!root.sampleProcRunning) {
         root.sampleProcRunning = true
@@ -1390,6 +1426,7 @@ PanelWindow {
   }
   onActiveTabChanged: {
     root.healthOpen = false
+    root.selName = ""
     if (root.activeTab === 2) root.alertsSeenTs = Math.floor(Date.now() / 1000)
     if (root.activeTab === 3) root.eventSeenTs = Math.floor(Date.now() / 1000)
     if (root.activeTab === 4 && !root.barPrefsLoaded) {
@@ -1408,6 +1445,33 @@ PanelWindow {
     TapHandler {
       onTapped: root.open = false
     }
+  }
+
+  // ---- Keyboard. Exactly one Escape shortcut is enabled at a time: the
+  // Health panel and the range card have their own.
+  Item {
+    id: keys
+    readonly property bool listKeys: root.open && root.activeTab === 0 && !root.compact && !root.overlayOpen
+    Shortcut {
+      sequence: "Escape"
+      enabled: root.open && !root.healthOpen && root.rangeSummary === null
+      onActivated: root.stepBack()
+    }
+    Shortcut { sequence: "1"; enabled: root.open && !root.typing && !root.overlayOpen; onActivated: root.activeTab = 0 }
+    Shortcut { sequence: "2"; enabled: root.open && !root.typing && !root.overlayOpen; onActivated: root.activeTab = 1 }
+    Shortcut { sequence: "3"; enabled: root.open && !root.typing && !root.overlayOpen; onActivated: root.activeTab = 2 }
+    Shortcut { sequence: "4"; enabled: root.open && !root.typing && !root.overlayOpen; onActivated: root.activeTab = 3 }
+    Shortcut { sequence: "5"; enabled: root.open && !root.typing && !root.overlayOpen; onActivated: root.activeTab = 4 }
+    Shortcut {
+      sequences: ["/", "Ctrl+F"]
+      enabled: root.open && !root.typing && !root.overlayOpen && root.activeSearch !== null
+      onActivated: root.activeSearch.forceActiveFocus()
+    }
+    Shortcut { sequence: "Down"; enabled: keys.listKeys; onActivated: root.moveSel(1) }
+    Shortcut { sequence: "Up"; enabled: keys.listKeys; onActivated: root.moveSel(-1) }
+    Shortcut { sequence: "PgDown"; enabled: keys.listKeys; onActivated: root.moveSel(10) }
+    Shortcut { sequence: "PgUp"; enabled: keys.listKeys; onActivated: root.moveSel(-10) }
+    Shortcut { sequences: ["Return", "Enter"]; enabled: keys.listKeys && root.selName !== ""; onActivated: root.openSel() }
   }
 
   BorderSurface {
@@ -1785,13 +1849,8 @@ PanelWindow {
                 instances: Number(modelData.instances) || 1
                 disabled: modelData.disabled
                 sparks: root.sparksFor(modelData.name)
-                onDetails: root.detailApp = ({ name: modelData.name,
-                  publisher: modelData.publisher, verified: modelData.verified,
-                  source: modelData.source, desc: modelData.desc || "",
-                  exe: modelData.exe || "", pkg: modelData.pkg || "",
-                  perms: modelData.perms || [], disabled: modelData.disabled,
-                  pids: root.pidsFor(modelData.name),
-                  cpu: modelData.cpu, mem: modelData.mem, instances: modelData.instances })
+                selected: root.selName !== "" && modelData.name === root.selName
+                onDetails: root.openDetails(modelData)
                 onKill: root.appAction("kill", modelData.name)
                 onDisable: root.disableApp(modelData.name)
                 onEnable: root.enableApp(modelData.name)
@@ -2149,6 +2208,7 @@ PanelWindow {
                 font.pixelSize: Style.font.caption
               }
               TextInput {
+                id: appSearchInput
                 anchors.left: parent.left
                 anchors.leftMargin: Style.space(28)
                 anchors.right: parent.right
@@ -2526,6 +2586,7 @@ PanelWindow {
               font.pixelSize: Style.font.caption
             }
             TextInput {
+              id: eventSearchInput
               anchors.left: parent.left
               anchors.leftMargin: Style.space(28)
               anchors.right: parent.right
@@ -5371,6 +5432,11 @@ PanelWindow {
       cb.visible = true
       cb.implicitHeight = Style.space(40)
     }
+    function cancel() {
+      cb.visible = false
+      cb.implicitHeight = Style.space(0)
+      cb.no()
+    }
 
     Rectangle {
       anchors.fill: parent
@@ -5406,7 +5472,7 @@ PanelWindow {
       }
       ActionChip {
         label: "Cancel"
-        onChosen: { cb.visible = false; cb.implicitHeight = Style.space(0); cb.no() }
+        onChosen: cb.cancel()
       }
     }
   }
@@ -5488,6 +5554,7 @@ PanelWindow {
     property var sparks: []
     property bool critical: cpu > 80
     property bool hovered: false
+    property bool selected: false
     // AppControl's secondary line, fed from the same snapshot fields the apps
     // inventory already exposes.
     readonly property string prSub: pr.publisher || pr.desc || ""
@@ -5505,11 +5572,11 @@ PanelWindow {
       // Flat at rest (AppControl separates rows with whitespace, not borders);
       // the tint is reserved for the meaningful "running hot" state and hover.
       color: pr.critical
-          ? Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, pr.hovered ? 0.16 : 0.10)
-          : (pr.hovered ? Qt.rgba(root.dim2.r, root.dim2.g, root.dim2.b, 0.11) : "transparent")
+          ? Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, (pr.hovered || pr.selected) ? 0.16 : 0.10)
+          : ((pr.hovered || pr.selected) ? Qt.rgba(root.dim2.r, root.dim2.g, root.dim2.b, 0.11) : "transparent")
       borderSpec: pr.critical
           ? Border.flat(Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, 0.35), 1)
-          : (pr.hovered
+          : ((pr.hovered || pr.selected)
               ? Border.flat(Qt.rgba(root.dim1.r, root.dim1.g, root.dim1.b, 0.3), 1)
               : (pr.disabled
                   ? Border.flat(Qt.rgba(root.dim1.r, root.dim1.g, root.dim1.b, 0.18), 1)
