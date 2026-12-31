@@ -108,7 +108,10 @@ turns the chip red and raises one critical notification (none when alerts
 are switched off); clearing its event calms the chip, the count stays. Only the AMD status line the kernel decodes is recognised.
 `omcontrol status --json` has the counts under `mce`.
 
-The plugin folder also has a command-line tool:
+The plugin folder also has a command-line tool. It is not on `PATH`; run
+it from the plugin folder. The folder name is the plugin ID
+(`davedes.omcontrol`) and stays that way on purpose — it is what the
+shell registers and the CLI's IPC calls use:
 
 ```bash
 ~/.config/omarchy/plugins/davedes.omcontrol/omcontrol status
