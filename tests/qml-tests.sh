@@ -45,7 +45,7 @@ check_run "name: one display name, set" test -n "$name"
 check_eq "name: the manifest shows the same name twice" 2 \
   "$(grep -c -E "\"(name|displayName)\": \"$name\"" "$DIR/../manifest.json")"
 check_eq "name: the plugin id did not change" 1 \
-  "$(grep -c '"id": "davedes.omcontrol"' "$DIR/../manifest.json")"
+  "$(grep -c '"id": "spaghetticodez.omanous"' "$DIR/../manifest.json")"
 check_eq "name: no window or bar string still says OmaControl" 0 \
   "$(grep -c '"[^"]*OmaControl[^"]*"' "$window" "$widget" | awk -F: '{ n += $2 } END { print n }')"
 check_eq "name: both python senders use it" 2 \

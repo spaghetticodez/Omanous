@@ -771,7 +771,7 @@ try:
     record_minute(sys.argv[2], int(sys.argv[3]), json.loads(sys.argv[4]))
 except (OSError, ValueError, sqlite3.Error):
     # Optional diagnostics must never prevent process history being saved.
-    print('omcontrol: minute diagnostics unavailable', file=sys.stderr)
+    print('omanous: minute diagnostics unavailable', file=sys.stderr)
 raw = os.environ.get("PROCS_RAW", "").strip()
 net = []
 try:

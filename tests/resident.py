@@ -128,7 +128,7 @@ def parity():
     verify(ask(worker), 'resident')
     window = json.loads(sp.check_output(SH + [ROOT / 'backend/sample-json.sh'], env=ENV, timeout=15))
     assert window['p_list'] and window['collector_engine'] == 'resident'
-    status = json.loads(sp.check_output([ROOT / 'omcontrol', 'status', '--json'], env=ENV, timeout=15))
+    status = json.loads(sp.check_output([ROOT / 'omanous', 'status', '--json'], env=ENV, timeout=15))
     assert status['collector_engine'] == 'resident'
     assert worker.poll() is None and ended(worker) == 0
     verify(stock(), 'oneshot')

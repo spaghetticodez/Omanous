@@ -56,9 +56,9 @@ jobs:
           tests/app-meta-tests.sh tests/proc-sample-tests.sh tests/privacy-tests.sh tests/unread-tests.sh
           tests/resident-tests.sh tests/process-detail-tests.sh tests/qml-tests.sh tests/net-procs-tests.sh
 
-      # omcontrol is authored as a bash-only CLI (#!/usr/bin/bash).
+      # omanous is authored as a bash-only CLI (#!/usr/bin/bash).
       - name: shellcheck (bash CLI)
-        run: shellcheck --shell=bash --severity=error omcontrol
+        run: shellcheck --shell=bash --severity=error omanous
 
       # process-detail.sh is a python3 entrypoint with a .sh name; it is
       # excluded from shellcheck/shfmt and checked by the Python compile step.

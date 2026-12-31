@@ -1,4 +1,4 @@
-"""Shared process history for app details and `omcontrol top`."""
+"""Shared process history for app details and `omanous top`."""
 import json
 import os
 

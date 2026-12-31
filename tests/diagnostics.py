@@ -61,7 +61,7 @@ con.executemany('insert or ignore into pressure values (?,?,?,?)',
 con.commit()
 bounded = sp.check_output(sh + [root / 'backend/sample-json.sh'], env=dict(env, OMCONTROL_MAX_OUT_BYTES='40000'))
 assert len(bounded) <= 40000 and json.loads(bounded)['pressure_history'] == []
-status = json.loads(sp.check_output([root / 'omcontrol', 'status', '--json'], env=env))
+status = json.loads(sp.check_output([root / 'omanous', 'status', '--json'], env=env))
 assert status['psi'] == a['psi'] and status['collector_wall_ms'] == s['collector_wall_ms']
 (proc / 'pressure/cpu').unlink()
 (proc / 'pressure/io').write_text('some avg10=nan\n')
@@ -83,7 +83,7 @@ assert con.execute('select count(*) from pressure').fetchone()[0] == 1
 assert con.execute('pragma integrity_check').fetchone()[0] == 'ok'
 con.execute('insert into pressure(ts) values (?)', (now-3600,))
 con.commit()
-sp.check_call([root / 'omcontrol', 'prune', '--metrics', '300'], env=env, stdout=sp.DEVNULL)
+sp.check_call([root / 'omanous', 'prune', '--metrics', '300'], env=env, stdout=sp.DEVNULL)
 assert con.execute('select count(*) from pressure where ts < ?', (now-300,)).fetchone()[0] == 0
 con.executemany("insert into events(ts,type,read) values (?, 'app_exit',1)", [(now,)] * 205)
 con.commit()
@@ -181,7 +181,7 @@ assert json.loads((base / 'run/drives').read_text())['drives'] == []    # earlie
 (base / 'run/drives').unlink()
 tick()
 assert [d['status'] for d in sample()['drives']] == ['ok']
-assert json.loads(sp.check_output([root / 'omcontrol', 'status', '--json'], env=env))['drives'][0]['name'] == 'Fast One'
+assert json.loads(sp.check_output([root / 'omanous', 'status', '--json'], env=env))['drives'][0]['name'] == 'Fast One'
 
 # ---- fans: a private hwmon tree; the real /sys/class/hwmon is never read
 from diagnostics import fan_state, refresh_fans
@@ -241,12 +241,12 @@ assert sample()['fans'] == []
 env['OMC_HWMON'] = str(hw)
 tick()
 assert [(f['name'], f['rpm']) for f in sample()['fans']] == [('fan1', 850), ('Pump <b>x</b>', 1840)], sample()['fans']
-assert json.loads(sp.check_output([root / 'omcontrol', 'status', '--json'], env=env))['fans'][1]['rpm'] == 1840
+assert json.loads(sp.check_output([root / 'omanous', 'status', '--json'], env=env))['fans'][1]['rpm'] == 1840
 # The user's names replace the kernel's, per chip and channel; junk is ignored.
 (base / 'barstats.json').write_text(json.dumps({'residentCollector': False, 'fanNames': {
     'nct6687/1': 'CPU "cooler"\n', 'nct6687/12': 'Rear', 'other/2': 'Wrong chip', 'nct6687/2': 7}}))
 assert [f['name'] for f in sample()['fans']] == ['CPU cooler', 'Pump <b>x</b>'], sample()['fans']
-assert json.loads(sp.check_output([root / 'omcontrol', 'status', '--json'], env=env))['fans'][0]['name'] == 'CPU cooler'
+assert json.loads(sp.check_output([root / 'omanous', 'status', '--json'], env=env))['fans'][0]['name'] == 'CPU cooler'
 for junk in ('{"fanNames": ["x"]}', '{"fanNames": "x"}', '[1]', 'not json'):
     (base / 'barstats.json').write_text(junk)
     os.environ['OMCONTROL_BAR_PREFS'] = str(base / 'barstats.json')
@@ -400,7 +400,7 @@ tick()
 assert [r[:2] for r in markers() if r[0] == 'system_mce'] == [('system_mce', f'Corrected CPU error · CPU17 · bank 1 · 0x{CE}')], markers()
 got = sample()['mce']
 assert (got['corrected'], got['uncorrected'], got['day'], got['last']) == (1, 0, 1, 'CPU17 · bank 1'), got
-assert json.loads(sp.check_output([root / 'omcontrol', 'status', '--json'], env=env))['mce']['corrected'] == 1
+assert json.loads(sp.check_output([root / 'omanous', 'status', '--json'], env=env))['mce']['corrected'] == 1
 kept = con.execute("select ts, type, msg from events where type glob 'system_*'").fetchall()
 sp.check_call(sh + [root / 'backend/events.sh', 'clear'], env=env, stdout=sp.DEVNULL)
 (base / 'run/mce').unlink()
@@ -469,7 +469,7 @@ assert temp_state(trun, 1) == []
 env['OMC_HWMON'] = str(hw)
 tick()
 assert sample()['temps'][0] == {'name': 'CPU', 'c': 58, 'status': 'ok'}, sample()['temps']
-assert json.loads(sp.check_output([root / 'omcontrol', 'status', '--json'], env=env))['temps'][0]['name'] == 'CPU'
+assert json.loads(sp.check_output([root / 'omanous', 'status', '--json'], env=env))['temps'][0]['name'] == 'CPU'
 
 # ---- the bar: every tick passes on the minute pass's health line, or nothing
 health = base / 'run/health'

@@ -335,11 +335,11 @@ check_eq "retention: expired privacy rows only" '100,101' \
 check_eq "retention: expired launches only" '101 Demo  App
 100 Boundary' "$(awk '$1 <= 101' "$T/new_apps.log")"
 printf '%s Current\n' "$(date +%s)" >>"$T/new_apps.log"
-check_run "retention: CLI uses the same launch log policy" "$ROOT/omcontrol" prune --events 600
+check_run "retention: CLI uses the same launch log policy" "$ROOT/omanous" prune --events 600
 check_eq "retention: CLI retains current launch only" Current "$(awk '{print $2}' "$T/new_apps.log")"
 REAL_NOW=$(date +%s)
 q "$OMCONTROL_DB" "INSERT INTO metrics(ts) VALUES ($((REAL_NOW - 259200))),($((REAL_NOW - 86400)));"
-"$ROOT/omcontrol" prune >/dev/null
+"$ROOT/omanous" prune >/dev/null
 check_eq "retention: CLI default keeps two days of samples" "$((REAL_NOW - 86400))" \
   "$(q "$OMCONTROL_DB" "SELECT group_concat(ts) FROM metrics;")"
 
@@ -364,9 +364,9 @@ check_eq "arguments: procs-at answers a hostile timestamp with nothing" "[]" \
   "$(run_interp "$ROOT/backend/procs-at.sh" "$HOSTILE" 2>/dev/null)"
 check_eq "arguments: procs-at answers a quoted SQL fragment with nothing" "[]" \
   "$(run_interp "$ROOT/backend/procs-at.sh" "1 OR 1=1" 2>/dev/null)"
-"$ROOT/omcontrol" procs-at "$HOSTILE" >/dev/null 2>&1
-"$ROOT/omcontrol" top --history "$HOSTILE" >/dev/null 2>&1
-"$ROOT/omcontrol" history --seconds "$HOSTILE" >/dev/null 2>&1
+"$ROOT/omanous" procs-at "$HOSTILE" >/dev/null 2>&1
+"$ROOT/omanous" top --history "$HOSTILE" >/dev/null 2>&1
+"$ROOT/omanous" history --seconds "$HOSTILE" >/dev/null 2>&1
 check_run "arguments: no hostile argument was evaluated" test ! -e "$T/arith.ran"
 q "$OMCONTROL_DB" "INSERT OR REPLACE INTO proc_history VALUES (5000, '[{\"pid\":1}]');"
 check_eq "arguments: procs-at still finds the nearest snapshot" '[{"pid":1}]' \
@@ -395,13 +395,13 @@ rm -f "$OMCONTROL_RUN_DIR/.omc_proc_min"
   run_interp "$ROOT/backend/enforce.sh" --dry-run
   for cmd in status "status --json" top "history cpu --format json" "rules list" "events list"; do
     # shellcheck disable=SC2086
-    "$ROOT/omcontrol" $cmd
+    "$ROOT/omanous" $cmd
   done
 ) >/dev/null 2>&1
 check_eq "isolation: no helper loads a module from the current directory" "" \
   "$(sort -u "$T/planted.log" 2>/dev/null | tr '\n' ' ')"
 check_eq "isolation: every inline python runs isolated" "" \
-  "$(grep -n 'python3 \(-[A-Za-z]* \)*-\( \|$\)\|python3 -c' "$ROOT"/backend/*.sh "$ROOT/omcontrol" "$ROOT/omcontrol-poll.sh" |
+  "$(grep -n 'python3 \(-[A-Za-z]* \)*-\( \|$\)\|python3 -c' "$ROOT"/backend/*.sh "$ROOT/omanous" "$ROOT/omcontrol-poll.sh" |
     grep -v 'python3 -I' | cut -d: -f1,2 | sed "s|$ROOT/||" | tr '\n' ' ')"
 
 finish

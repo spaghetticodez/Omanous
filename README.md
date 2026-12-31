@@ -7,7 +7,7 @@ and alerts when an app uses your camera, microphone or location.
 ![Omanous: the Activity tab with live charts, the Health chip and the process list](preview.png)
 
 **Tested on Omarchy 4.6.3** (2026-12-24). The plugin ID
-(`davedes.omcontrol`), the `omcontrol` command and the data folder are
+(`spaghetticodez.omanous`), the `omanous` command and the data folder are
 unchanged, so updates keep working. Fixes from upstream are backported
 selectively.
 
@@ -18,7 +18,7 @@ omarchy plugin add https://github.com/spaghetticodez/Omanous.git --enable
 ```
 
 Pick a bar section when asked. Update later with
-`omarchy plugin update davedes.omcontrol`.
+`omarchy plugin update spaghetticodez.omanous`.
 
 Needs `sqlite3` and `python3`. GPU stats use `nvidia-smi` or AMD's sysfs.
 
@@ -32,7 +32,7 @@ Needs `sqlite3` and `python3`. GPU stats use `nvidia-smi` or AMD's sysfs.
 
 From the app window you can stop, pause, resume or reprioritize an app, or
 block it from starting again. History is kept in
-`~/.local/share/omcontrol/history.db`.
+`~/.local/share/omanous/history.db`.
 
 In **Activity**, select CPU, memory or I/O under **Pressure** to see how
 much time at least one task spent waiting for that resource. These are Linux
@@ -55,7 +55,7 @@ icon becomes a warning sign in amber (a warning) or red (a failure), and the
 tooltip names it. The bar reads the collector's once-a-minute summary.
 
 The collector row shows approximate CPU and elapsed milliseconds per poll,
-including completed helpers, not the cost of the whole shell. `omcontrol
+including completed helpers, not the cost of the whole shell. `omanous
 status --json` exposes `psi`, `collector_cpu_ms`, `collector_wall_ms` and
 `collector_engine` when a fresh sample is available.
 
@@ -69,7 +69,7 @@ running: the SMART verdict of each fixed drive, bad sectors or media errors,
 and NVMe wear, listed per drive in the Health panel. A drive that starts
 reporting a failure turns the chip red (`Drive failing · <model> · <why>`),
 is logged as an event and raises one critical notification (none when alerts
-are switched off). Serial numbers are not read. `omcontrol status --json`
+are switched off). Serial numbers are not read. `omanous status --json`
 lists the drives under `drives`.
 
 **Fans** are read once a minute from the kernel's hwmon sensors
@@ -79,12 +79,12 @@ boot count, and so do the ones you named or marked critical, so a named fan
 that is dead at boot is reported; other empty headers stay out of it. A fan that was spinning
 and then reads 0 twice in a row turns the chip amber (`Fan stopped ·
 fan2`); there is no event or notification, because some fans stop
-on purpose at low temperature. `omcontrol status --json` lists each fan
+on purpose at low temperature. `omanous status --json` lists each fan
 under `fans`. Without a sensor driver the panel has no Fans section. To name
 a fan,
 add `fanNames` to `barstats.json`, keyed by sensor chip and channel:
 `printf '{"fanNames":{"nct6687/2":"Pump"}}' |
-  python3 ~/.config/omarchy/plugins/davedes.omcontrol/backend/prefs.py merge`.
+  python3 ~/.config/omarchy/plugins/spaghetticodez.omanous/backend/prefs.py merge`.
 A fan that must never stop, such as a pump, can be listed in `fanCritical`
 (`{"fanCritical":["nct6687/2"]}`): when it stops the chip turns red, an
 event is logged and one critical notification is raised (none when alerts
@@ -106,16 +106,16 @@ them over 14 days from its own record, so clearing the Events list does not
 reset the count. Corrected ones do not change the chip. An uncorrected one
 turns the chip red and raises one critical notification (none when alerts
 are switched off); clearing its event calms the chip, the count stays. Only the AMD status line the kernel decodes is recognised.
-`omcontrol status --json` has the counts under `mce`.
+`omanous status --json` has the counts under `mce`.
 
 The plugin folder also has a command-line tool. It is not on `PATH`; run
 it from the plugin folder. The folder name is the plugin ID
-(`davedes.omcontrol`) and stays that way on purpose — it is what the
+(`spaghetticodez.omanous`) and stays that way on purpose — it is what the
 shell registers and the CLI's IPC calls use:
 
 ```bash
-~/.config/omarchy/plugins/davedes.omcontrol/omcontrol status
-~/.config/omarchy/plugins/davedes.omcontrol/omcontrol --help
+~/.config/omarchy/plugins/spaghetticodez.omanous/omanous status
+~/.config/omarchy/plugins/spaghetticodez.omanous/omanous --help
 ```
 
 ### Keep the sampler loaded between polls (optional, off by default)
@@ -128,12 +128,12 @@ of memory. The same collector still writes history, events and alerts.
 
 ```bash
 printf '{"residentCollector":true}' |
-  python3 ~/.config/omarchy/plugins/davedes.omcontrol/backend/prefs.py merge
+  python3 ~/.config/omarchy/plugins/spaghetticodez.omanous/backend/prefs.py merge
 ```
 
 The bar picks the change up within 30 seconds; `false` switches back the
 same way. While it is active, **Activity** shows `· resident` after the
-collector cost and `omcontrol status --json` reports
+collector cost and `omanous status --json` reports
 `"collector_engine": "resident"`.
 
 The helper has no socket and takes no commands; it ends with the shell. If
@@ -145,7 +145,7 @@ degrees. The optional systemd sampler below always uses the normal collector.
 ### Record history while the shell is closed (optional)
 
 ```bash
-systemctl --user enable --now ~/.config/omarchy/plugins/davedes.omcontrol/systemd/omcontrol-collect.service
+systemctl --user enable --now ~/.config/omarchy/plugins/spaghetticodez.omanous/systemd/omcontrol-collect.service
 ```
 
 ## What this fork changes
@@ -164,8 +164,8 @@ systemctl --user enable --now ~/.config/omarchy/plugins/davedes.omcontrol/system
 
 ```bash
 systemctl --user disable --now omcontrol-collect
-omarchy plugin remove davedes.omcontrol
-rm -rf ~/.local/share/omcontrol   # optional: permanently deletes history and settings
+omarchy plugin remove spaghetticodez.omanous
+rm -rf ~/.local/share/omanous   # optional: permanently deletes history and settings
 ```
 
 ## Development

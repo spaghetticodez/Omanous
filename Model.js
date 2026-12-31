@@ -3,7 +3,8 @@
 
 .pragma library
 
-// The fork's display name. The plugin id, CLI and paths keep "omcontrol".
+// The fork's display name. The plugin id is spaghetticodez.omanous; the
+// data/run paths and OMCONTROL_* variables keep "omcontrol".
 var APP_NAME = "Omanous"
 
 // Coalesce edits before start; edits after stdin closes wait for the next

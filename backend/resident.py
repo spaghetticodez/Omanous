@@ -207,7 +207,7 @@ def main(argv):
             try:
                 data = worker.tick()
             except Exception as e:  # noqa: BLE001 - report the class, never data
-                print('omcontrol resident: sampling failed (%s)' % type(e).__name__, file=sys.stderr)
+                print('omanous resident: sampling failed (%s)' % type(e).__name__, file=sys.stderr)
                 return 4
             try:
                 text = json.dumps(data, separators=(',', ':'), allow_nan=False)

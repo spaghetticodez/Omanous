@@ -1,28 +1,28 @@
 #!/usr/bin/bash
 # Omanous CLI — query the historical task-manager database.
 #
-#   omcontrol status [--json]         current sample + store/collector health
-#   omcontrol top [--history R] [--limit N] [--sort peak|cpu|mem|combined]
+#   omanous status [--json]         current sample + store/collector health
+#   omanous top [--history R] [--limit N] [--sort peak|cpu|mem|combined]
 #         [--json] [--csv]            busiest apps over last R
-#   omcontrol top --from TS --to TS   ... between timestamps
-#   omcontrol history [--metric M] [--seconds S] [--raw] [--json] [--csv]
+#   omanous top --from TS --to TS   ... between timestamps
+#   omanous history [--metric M] [--seconds S] [--raw] [--json] [--csv]
 #                                     downsampled series
-#   omcontrol history --from TS --to TS             ... between  timestamps
-#   omcontrol procs-at TS             process snapshot nearest to timestamp
-#   omcontrol rules                 list enforcement rules
-#   omcontrol rules add <name>      add a persistent disable rule (app)
-#   omcontrol rules rm <name>       remove a disable rule
-#   omcontrol events [--limit N]    recent persistent events
-#   omcontrol events read-all|clear
-#   omcontrol alert-prefs get        show current alert notification preferences
-#   omcontrol alert-prefs set <type> toast|notify|none   set an alert type's mode
-#   omcontrol alert-prefs set-chart <type> on|off        chart marker toggle
-#   omcontrol alert-prefs set-enabled on|off  globally enable/disable alerts
-#   omcontrol alert-prefs set-profile mild|medium|severe alert sensitivity
-#   omcontrol alert-prefs set-threshold <metric> <value> tune one threshold
-#   omcontrol alert-prefs reset       restore defaults (medium, no overrides)
-#   omcontrol prune [--metrics S] [--procs S] [--events S]  drop old rows
-#   omcontrol vacuum                  checkpoint + VACUUM + ANALYZE
+#   omanous history --from TS --to TS             ... between  timestamps
+#   omanous procs-at TS             process snapshot nearest to timestamp
+#   omanous rules                 list enforcement rules
+#   omanous rules add <name>      add a persistent disable rule (app)
+#   omanous rules rm <name>       remove a disable rule
+#   omanous events [--limit N]    recent persistent events
+#   omanous events read-all|clear
+#   omanous alert-prefs get        show current alert notification preferences
+#   omanous alert-prefs set <type> toast|notify|none   set an alert type's mode
+#   omanous alert-prefs set-chart <type> on|off        chart marker toggle
+#   omanous alert-prefs set-enabled on|off  globally enable/disable alerts
+#   omanous alert-prefs set-profile mild|medium|severe alert sensitivity
+#   omanous alert-prefs set-threshold <metric> <value> tune one threshold
+#   omanous alert-prefs reset       restore defaults (medium, no overrides)
+#   omanous prune [--metrics S] [--procs S] [--events S]  drop old rows
+#   omanous vacuum                  checkpoint + VACUUM + ANALYZE
 #
 # R accepts 5m/10m/30m/1h/6h/24h/2d. M = cpu|mem|gpu|gtemp|ctemp.
 # TS = epoch seconds. Prune windows default to the collector's retention
@@ -354,7 +354,7 @@ PY
 
 do_procs_at() {
   require_db
-  [ $# -ge 1 ] || { echo "usage: omcontrol procs-at <epoch_ts>" >&2; exit 1; }
+  [ $# -ge 1 ] || { echo "usage: omanous procs-at <epoch_ts>" >&2; exit 1; }
   "$SNIPS_DIR/backend/procs-at.sh" "$1"
 }
 
@@ -364,26 +364,26 @@ do_alert_prefs() {
     get) "$SNIPS_DIR/backend/alert-prefs.sh" get ;;
     reset) "$SNIPS_DIR/backend/alert-prefs.sh" reset ;;
     set)
-      [ -n "$type" ] && [ -n "$value" ] || { echo "usage: omcontrol alert-prefs set <type> toast|notify|none" >&2; exit 1; }
+      [ -n "$type" ] && [ -n "$value" ] || { echo "usage: omanous alert-prefs set <type> toast|notify|none" >&2; exit 1; }
       "$SNIPS_DIR/backend/alert-prefs.sh" set "$type" "$value"
       ;;
     set-chart)
-      [ -n "$type" ] && [ -n "$value" ] || { echo "usage: omcontrol alert-prefs set-chart <type> on|off" >&2; exit 1; }
+      [ -n "$type" ] && [ -n "$value" ] || { echo "usage: omanous alert-prefs set-chart <type> on|off" >&2; exit 1; }
       "$SNIPS_DIR/backend/alert-prefs.sh" set-chart "$type" "$value"
       ;;
     set-enabled)
-      [ -n "$type" ] || { echo "usage: omcontrol alert-prefs set-enabled on|off" >&2; exit 1; }
+      [ -n "$type" ] || { echo "usage: omanous alert-prefs set-enabled on|off" >&2; exit 1; }
       "$SNIPS_DIR/backend/alert-prefs.sh" set-enabled "$type"
       ;;
     set-profile)
-      [ -n "$type" ] || { echo "usage: omcontrol alert-prefs set-profile mild|medium|severe" >&2; exit 1; }
+      [ -n "$type" ] || { echo "usage: omanous alert-prefs set-profile mild|medium|severe" >&2; exit 1; }
       "$SNIPS_DIR/backend/alert-prefs.sh" set-profile "$type"
       ;;
     set-threshold)
-      [ -n "$type" ] && [ -n "$value" ] || { echo "usage: omcontrol alert-prefs set-threshold <metric> <value>" >&2; exit 1; }
+      [ -n "$type" ] && [ -n "$value" ] || { echo "usage: omanous alert-prefs set-threshold <metric> <value>" >&2; exit 1; }
       "$SNIPS_DIR/backend/alert-prefs.sh" set-threshold "$type" "$value"
       ;;
-    *) echo "usage: omcontrol alert-prefs <get|set TYPE toast|notify|none|set-chart TYPE on|off|set-enabled on|off|set-profile mild|medium|severe|set-threshold METRIC VALUE|reset>" >&2; exit 1 ;;
+    *) echo "usage: omanous alert-prefs <get|set TYPE toast|notify|none|set-chart TYPE on|off|set-enabled on|off|set-profile mild|medium|severe|set-threshold METRIC VALUE|reset>" >&2; exit 1 ;;
   esac
 }
 
@@ -392,7 +392,7 @@ do_rules() {
   local sub="${1:-ls}"
   if [ "$sub" = "add" ] || [ "$sub" = "rm" ]; then
     local name="${2:-}"
-    [ -n "$name" ] || { echo "usage: omcontrol rules add|rm <name>" >&2; exit 1; }
+    [ -n "$name" ] || { echo "usage: omanous rules add|rm <name>" >&2; exit 1; }
     local action=enable
     [ "$sub" = "add" ] && action=disable
     "$SNIPS_DIR/backend/app-action.sh" "$action" "$name" >/dev/null || return $?
@@ -442,7 +442,7 @@ if not d: print("No events yet.")
       ;;
     read-all) "$SNIPS_DIR/backend/events.sh" read-all ;;
     clear) "$SNIPS_DIR/backend/events.sh" clear ;;
-    *) echo "usage: omcontrol events <list|read-all|clear>" >&2; exit 1 ;;
+    *) echo "usage: omanous events <list|read-all|clear>" >&2; exit 1 ;;
   esac
 }
 
@@ -461,13 +461,13 @@ do_app() {
       ;;
   esac
   case "$action" in
-    open) qs ipc --pid "$pid" call davedes.omcontrol openApp ;;
-    close) qs ipc --pid "$pid" call davedes.omcontrol closeApp ;;
-    toggle) qs ipc --pid "$pid" call davedes.omcontrol toggleApp ;;
-    tab) qs ipc --pid "$pid" call davedes.omcontrol setAppTab "${2:-0}" ;;
+    open) qs ipc --pid "$pid" call spaghetticodez.omanous openApp ;;
+    close) qs ipc --pid "$pid" call spaghetticodez.omanous closeApp ;;
+    toggle) qs ipc --pid "$pid" call spaghetticodez.omanous toggleApp ;;
+    tab) qs ipc --pid "$pid" call spaghetticodez.omanous setAppTab "${2:-0}" ;;
     disable|kill|killall|stop|cont|fast|slow) "$SNIPS_DIR/backend/app-action.sh" "$action" "${2:-}" ;;
     enable) "$SNIPS_DIR/backend/app-action.sh" enable "${2:-}" ;;
-    *) echo "usage: omcontrol app <open|close|toggle|tab INDEX|ACTION NAME>" >&2; exit 1 ;;
+    *) echo "usage: omanous app <open|close|toggle|tab INDEX|ACTION NAME>" >&2; exit 1 ;;
   esac
 }
 

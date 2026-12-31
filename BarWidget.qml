@@ -8,7 +8,7 @@ import "Model.js" as Model
 
 BarWidget {
   id: root
-  moduleName: "davedes.omcontrol"
+  moduleName: "spaghetticodez.omanous"
 
   property var lastData: null
   property bool privacyAlert: false
@@ -178,7 +178,7 @@ BarWidget {
   }
 
   IpcHandler {
-    target: "davedes.omcontrol"
+    target: "spaghetticodez.omanous"
 
     function refresh(): void {
       root.broadcast("refresh")

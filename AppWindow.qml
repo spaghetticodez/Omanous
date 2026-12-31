@@ -2941,7 +2941,7 @@ PanelWindow {
             Text {
               width: parent.width
               wrapMode: Text.WordWrap
-              text: "A profile sets every resource alert threshold at once (CPU, memory, GPU, temperatures, runaway processes, hysteresis window). Fine-tune any value from the CLI: omcontrol alert-prefs set-threshold <metric> <value>."
+              text: "A profile sets every resource alert threshold at once (CPU, memory, GPU, temperatures, runaway processes, hysteresis window). Fine-tune any value from the CLI: omanous alert-prefs set-threshold <metric> <value>."
               color: root.dim1
               font.family: root.contentFontFamily
               font.pixelSize: Style.font.caption

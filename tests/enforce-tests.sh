@@ -150,13 +150,13 @@ fi
   unset OMCONTROL_RULES
   export HOME="$T" OMCONTROL_DATA_DIR="$AA" OMCONTROL_DB="$AA/history.db" OMCONTROL_RUN_DIR="$AA/run"
   printf '%s\n' '{"rules":[{"kind":"app","pattern":"agetty","action":"disable","enabled":true}]}' >"$AA/rules.json"
-  "$ROOT/omcontrol" rules list | grep -q agetty &&
+  "$ROOT/omanous" rules list | grep -q agetty &&
     run_interp "$ENFORCE" --dry-run | grep -q 'protected session process'
 )
 check_eq "rules: list and enforce default to the data directory" 0 "$?"
 rules_cli() {
   HOME="$T" OMCONTROL_DATA_DIR="$AA" OMCONTROL_RULES="$AA/rules.json" OMCONTROL_DB="$AA/history.db" \
-    "$ROOT/omcontrol" rules "$@" >"$T/cli.out" 2>"$T/cli.err"
+    "$ROOT/omanous" rules "$@" >"$T/cli.out" 2>"$T/cli.err"
 }
 rules_cli add agetty
 check_eq "rules: propagate protected refusal" 2 "$?"
@@ -185,14 +185,14 @@ check_eq "rules: propagate failed write" 1 "$?"
 
 # Run with a private CLI and a deterministic absent shell, even on a desktop.
 mkdir -p "$T/cli/backend"
-cp "$ROOT/omcontrol" "$T/cli/"
+cp "$ROOT/omanous" "$T/cli/"
 cp "$ROOT/backend/bootstrap.sh" "$T/cli/backend/"
 printf 'pgrep() { return 1; }\n' >>"$T/cli/backend/bootstrap.sh"
 printf '#!/bin/sh\nexit 42\n' >"$T/cli/backend/app-action.sh"
 chmod 700 "$T/cli/backend/app-action.sh"
-HOME="$T" OMCONTROL_DATA_DIR="$AA" "$T/cli/omcontrol" app enable omc-fixture >/dev/null 2>&1
+HOME="$T" OMCONTROL_DATA_DIR="$AA" "$T/cli/omanous" app enable omc-fixture >/dev/null 2>&1
 check_eq "CLI: non-IPC actions work without the shell" 42 "$?"
-HOME="$T" OMCONTROL_DATA_DIR="$AA" "$T/cli/omcontrol" bogus >/dev/null 2>&1
+HOME="$T" OMCONTROL_DATA_DIR="$AA" "$T/cli/omanous" bogus >/dev/null 2>&1
 check_eq "CLI: unknown command fails" 1 "$?"
 
 # Refused renice must not produce a success record. Only stubs are called.

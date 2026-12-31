@@ -6,7 +6,7 @@ PartOf=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=%h/.config/omarchy/plugins/davedes.omcontrol/omcontrol-poll.sh
+ExecStart=%h/.config/omarchy/plugins/spaghetticodez.omanous/omcontrol-poll.sh
 Environment=HOME=%h
 Environment=OMCONTROL_DATA_DIR=%h/.local/share/omcontrol
 # The sampler re-asserts its own sanitized environment (fixed root-owned PATH,

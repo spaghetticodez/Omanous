@@ -227,7 +227,7 @@ SQL
 run_interp "$ROOT/backend/app-stats.sh" Demo >"$T/stats.json"
 run_interp "$ROOT/backend/app-stats.sh" Missing >"$T/missing.json"
 run_interp "$ROOT/backend/app-stats.sh" Exact >"$T/exact.json"
-top_range() { "$ROOT/omcontrol" top --from 1200 --to 1380 "$@"; }
+top_range() { "$ROOT/omanous" top --from 1200 --to 1380 "$@"; }
 top_range --sort combined --json >"$T/top.json"
 top_range --sort mem --csv >"$T/top.csv"
 check_eq "memory: CLI text uses the original percentage" 17.5 \
