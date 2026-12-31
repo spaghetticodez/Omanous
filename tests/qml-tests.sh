@@ -49,7 +49,7 @@ check_eq "name: the plugin id did not change" 1 \
 check_eq "name: no window or bar string still says OmaControl, except the author's donation line" 1 \
   "$(grep -c '"[^"]*OmaControl[^"]*"' "$window" "$widget" | awk -F: '{ n += $2 } END { print n }')"
 check_eq "name: both python senders use it" 2 \
-  "$(cat "$DIR/../backend/diagnostics.py" "$DIR/../backend/sql-ins.py" | grep -c -E "['\"]-a['\"], ['\"]$name['\"]")"
+  "$(cat "$DIR/../backend/diagnostics.py" "$DIR/../backend/sql-ins.py" | grep -c -E "['\"]-a['\"], ['\"]${name}['\"]")"
 
 check_run "health: one chip carries fans, drives and collector cost; its panel opens on click and closes on Escape, tab change and window close" \
   awk '/readonly property var health: Model.healthSummary\(root.sample\)/ { summary = 1 }
