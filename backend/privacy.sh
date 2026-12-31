@@ -27,6 +27,9 @@ for dev in /dev/video[0-9]*; do
         pid=$(echo "$pid" | tr -d ' ')
         if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
           NAME=$(basename "$(readlink /proc/$pid/exe 2>/dev/null)" 2>/dev/null)
+          # Same strip as the microphone path: a | or control character in
+          # the exe basename would corrupt the pipe-delimited state lines.
+          NAME=$(printf '%s' "$NAME" | tr -d '|"\\\000-\037\177')
           NAME=${NAME:-unknown}
           echo "camera|$pid|$NAME" >>"$TMP"
         fi
