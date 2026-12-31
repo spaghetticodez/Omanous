@@ -93,10 +93,21 @@ check_eq "mic: no captures, no devices" "" "$(printf '%s' "$OUT" | devices)"
 check_eq "mic: stop events logged" "3" \
   "$(sqlite3 "$OMCONTROL_DB" "SELECT count(*) FROM privacy_events WHERE action='stop';")"
 
+# A failed DB write must not advance the state: the start is retried
+# next tick instead of being silently lost.
+stream 6 89 "Retry" "" 0 >"$FIXTURE"
+OMCONTROL_DB="$T" run >/dev/null
+check_eq "failed write: state not advanced" "" "$(cat "$T/privacy_state.json" 2>/dev/null)"
+OUT=$(run)
+check_eq "failed write: start retried on next tick" \
+  "microphone:4006:Retry" "$(printf '%s' "$OUT" | devices)"
+check_eq "failed write: exactly one start logged" "4" \
+  "$(sqlite3 "$OMCONTROL_DB" "SELECT count(*) FROM privacy_events WHERE action='start' AND device='microphone';")"
+
 # Exercise camera discovery without opening a camera or scanning real devices.
 mkdir "$T/dev"
 ln -s /dev/null "$T/dev/video12"
-cp "$ROOT/backend/bootstrap.sh" "$T/bootstrap.sh"
+cp "$ROOT/backend/bootstrap.sh" "$ROOT/backend/sql-ins.py" "$ROOT/backend/omc_prefs.py" "$T/"
 sed 's|/dev/video|./dev/video|g' "$ROOT/backend/privacy.sh" >"$T/privacy.sh"
 printf 'fuser() { printf "%%s\\n" "$$"; }\n' >>"$T/bootstrap.sh"
 printf 'mktemp() { printf "%%s\\n" "$*" >>"$OMCONTROL_DATA_DIR/mktemp.args"; command mktemp "$@"; }\n' >>"$T/bootstrap.sh"

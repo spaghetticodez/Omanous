@@ -825,9 +825,18 @@ PY
     # sql-ins.py (a python start) only runs when something actually exited.
     EXITS=$(comm -23 "$RUN/.last_names_min" "$CUR_NAMES" |
       awk -v ts="$PROC_TS" '{ sub(/\r+$/, "") } NF { printf "event\t%s\tapp_exit\t%s\t\tApp closed: %s\t1\n", ts, $0, $0 }')
-    [ -n "$EXITS" ] && printf '%s\n' "$EXITS" | OMCONTROL_DB="$DB" python3 "$SELF_DIR/sql-ins.py" 2>/dev/null
+    if [ -n "$EXITS" ]; then
+      # Only advance the baseline when the write landed, else the exits
+      # are re-detected next tick instead of being lost.
+      printf '%s\n' "$EXITS" | OMCONTROL_DB="$DB" python3 "$SELF_DIR/sql-ins.py" 2>/dev/null
+      [ "$?" -eq 0 ] && mv "$CUR_NAMES" "$RUN/.last_names_min"
+    else
+      mv "$CUR_NAMES" "$RUN/.last_names_min"
+    fi
+  else
+    # First run: seed the baseline, don't log spurious exits.
+    mv "$CUR_NAMES" "$RUN/.last_names_min"
   fi
-  mv "$CUR_NAMES" "$RUN/.last_names_min"
   echo "$PROC_MIN" >"$RUN/.omc_proc_min"
 fi
 
@@ -899,8 +908,7 @@ if [ -s "$PROMOTE" ]; then
   # Classify each first-seen launch via the app-meta cache: verified apps are
   # plain launches, known-but-unverified are unsigned_launch, anything without
   # a resolved publisher is an unknown_app — the Security bucket / chart pins.
-  OMCONTROL_NOW="$NOW" python3 -I - "$DB" "$PROMOTE" <<'PY' |
-\
+  OMCONTROL_NOW="$NOW" python3 -I - "$DB" "$PROMOTE" >"$RUN/.omc_class.$$" <<'PY'
 import os, sqlite3, sys
 db = sys.argv[1]
 now = int(os.environ.get("OMCONTROL_NOW") or 0)
@@ -925,9 +933,16 @@ try:
 finally:
     con.close()
 PY
-    OMCONTROL_DB="$DB" python3 "$SELF_DIR/sql-ins.py" 2>/dev/null
-  cat "$PROMOTE" >>"$SEEN_FILE"
-  sort -u "$SEEN_FILE" | tail -4000 >"$DATA_DIR/.seen.$$" && mv "$DATA_DIR/.seen.$$" "$SEEN_FILE"
+  if [ "$?" -eq 0 ]; then
+    OMCONTROL_DB="$DB" python3 "$SELF_DIR/sql-ins.py" <"$RUN/.omc_class.$$" 2>/dev/null
+    # Only mark the names seen when the events landed, else they are
+    # promoted again next tick instead of being lost.
+    if [ "$?" -eq 0 ]; then
+      cat "$PROMOTE" >>"$SEEN_FILE"
+      sort -u "$SEEN_FILE" | tail -4000 >"$DATA_DIR/.seen.$$" && mv "$DATA_DIR/.seen.$$" "$SEEN_FILE"
+    fi
+  fi
+  rm -f "$RUN/.omc_class.$$"
 fi
 
 RECENT_APPS=$(tail -5 "$NEWAPPS_LOG" | awk '$1 ~ /^[0-9]+$/ && NF > 1 {

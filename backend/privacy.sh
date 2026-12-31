@@ -101,8 +101,10 @@ else
     }' "$STATE" "$TMP.sorted")
   if [ -n "$CHANGES" ]; then
     # Bound parameters via the single writer (names were sed-quoted before).
+    # Only advance the state when the write landed: a failed insert is
+    # retried on the next tick instead of being lost forever.
     printf '%s\n' "$CHANGES" | OMCONTROL_DB="$DB" python3 "$SELF_DIR/sql-ins.py" 2>/dev/null
-    mv -f "$TMP.sorted" "$STATE"
+    [ "$?" -eq 0 ] && mv -f "$TMP.sorted" "$STATE"
   fi
 fi
 rm -f "$TMP" "$TMP.sorted"
