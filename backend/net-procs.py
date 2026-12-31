@@ -6,6 +6,11 @@ between snapshots; the minute-to-minute deltas become KB/s per process.
 collect.sh merges the result into the proc_history snapshot (fields nr/nt) so
 clicking a network spike on the chart can show who used that bandwidth.
 
+TCP only. `ss` exposes cumulative bytes_sent/bytes_received only in the
+tcp_info block of TCP sockets (any state with an owner, not just ESTAB);
+UDP sockets carry no per-socket byte counters, so UDP traffic is not
+attributed here — the numbers understate UDP-heavy apps by design.
+
 Output (stdout): JSON array of {pid, name, rx, tx} sorted by rx+tx KB/s desc.
 Never fails: prints [] and exits 0 on any error.
 """
@@ -40,13 +45,19 @@ def run_ss():
 
 
 def parse(text):
-    """Accumulate cumulative bytes_sent/received per socket-owning pid."""
+    """Accumulate cumulative bytes_sent/received per socket-owning pid.
+
+    Any TCP state with an owner counts (ESTAB, FIN-WAIT, CLOSE_WAIT, ...),
+    not only established sockets. The line regex requires the TCP column
+    layout, so UDP summaries never match; a socket without a tcp_info
+    block (e.g. LISTEN) contributes zero.
+    """
     lines = text.splitlines()
     per_pid = {}
     names = {}
     for i in range(len(lines)):
         line = lines[i]
-        if not line.startswith("ESTAB") or "users:((" not in line:
+        if "users:((" not in line:
             continue
         if not SS_LINE_RE.match(line):
             continue

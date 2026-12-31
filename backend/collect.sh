@@ -749,8 +749,10 @@ if [ "$PROC_MIN" -gt "$_v" ]; then
     PER_PROC_NET="0"
   fi
   # Per-process network KB/s for this minute (ss-based, like the netspeed
-  # widget). Merged into the snapshot so the chart drill-down can show who
-  # drove a network spike; bandwidth-only pids are appended to the CPU list.
+  # widget). TCP only: ss exposes no per-socket byte counters for UDP, so
+  # UDP traffic is not attributed. Merged into the snapshot so the chart
+  # drill-down can show who drove a network spike; bandwidth-only pids
+  # are appended to the CPU list.
   # Disabled via the "per-process network" toggle (metrics_prefs.json): the
   # ss dump is skipped and entries keep no nr/nt fields (the UI then hides
   # the per-proc net column entirely instead of showing zeroes).
