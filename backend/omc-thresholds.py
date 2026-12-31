@@ -17,7 +17,11 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.environ.get("OMC_BACKEND", ""))
+# OMC_BACKEND names the backend directory when a caller sets it. Without
+# it, use this script's own directory — never "" (the cwd), which would
+# put a planted omc_prefs.py ahead of the real one on sys.path.
+_BACKEND = os.environ.get("OMC_BACKEND") or os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _BACKEND)
 from omc_prefs import alert_profile, load_alert_prefs, resolve_thresholds
 
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser(

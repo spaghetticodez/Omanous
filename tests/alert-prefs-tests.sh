@@ -107,6 +107,13 @@ check_eq "omc-thresholds.py: profile line" "mild" "$(sed -n '1p' "$T/th.txt")"
 python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert "hold" in d and d["proc_cpu_pct"] == 92.0, d' "$(sed -n '2p' "$T/th.txt")"
 check_eq "omc-thresholds.py: resolved JSON line" "0" "$?"
 
+# Without OMC_BACKEND, the script's own directory must win: a planted
+# omc_prefs.py in the caller's cwd must never be loaded.
+mkdir "$T/cwd"
+printf 'raise ImportError("planted")\n' >"$T/cwd/omc_prefs.py"
+(cd "$T/cwd" && python3 "$ROOT/backend/omc-thresholds.py" "$P") >"$T/th-nocwd.txt" 2>"$T/th-nocwd.err"
+check_eq "omc-thresholds: no cwd shadowing without OMC_BACKEND" "mild" "$(sed -n '1p' "$T/th-nocwd.txt")"
+
 # Both get (legacy migration) and explicit setters can write this file.
 python3 - "$P" "$AP" "$OMC_TEST_SH" <<'PY'
 import fcntl, json, pathlib, subprocess, sys
