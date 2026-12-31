@@ -167,6 +167,17 @@ printf '{broken' >"$AA/rules.json"
 rules_cli rm agetty
 check_eq "rules: fail on unreadable document" 1 "$?"
 check_eq "rules: preserve malformed data" '{broken' "$(cat "$AA/rules.json")"
+# Shape errors (not just syntax) must fail cleanly, without a traceback,
+# and must not rewrite the file.
+printf '{"rules": ["agetty"]}' >"$AA/rules.json"
+rules_cli rm agetty
+check_eq "rules: non-dict entry refused" 1 "$?"
+check_run "rules: non-dict entry produces no traceback" test -z "$(grep Traceback "$T/cli.err")"
+check_eq "rules: non-dict document preserved" '{"rules": ["agetty"]}' "$(cat "$AA/rules.json")"
+printf '{"rules": {"agetty": 1}}' >"$AA/rules.json"
+rules_cli list
+check_eq "rules: list refuses non-list rules" 1 "$?"
+check_run "rules: list produces no traceback" test -z "$(grep Traceback "$T/cli.err")"
 printf '{"rules":[]}' >"$AA/rules.json"
 mkdir "$AA/rules.json.tmp"
 rules_cli rm agetty

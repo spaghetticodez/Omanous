@@ -68,6 +68,8 @@ except (OSError, ValueError):
     sys.exit("cannot read rules file")
 if not isinstance(data, dict) or not isinstance(data.get("rules"), list):
     sys.exit("invalid rules document")
+if not all(isinstance(r, dict) for r in data["rules"]):
+    sys.exit("invalid rules document")
 rules = [r for r in data["rules"] if not (r.get("kind") == "app" and r.get("pattern") == name)]
 if on:
     rules.append({"kind": "app", "pattern": name, "name": name, "action": "disable", "enabled": True})

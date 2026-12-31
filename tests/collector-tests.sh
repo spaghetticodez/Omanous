@@ -224,6 +224,19 @@ else
   sed 's/^/  /' "$T/sample.err" 2>/dev/null
 fi
 
+# Malformed rules.json (shape errors, not just syntax) must degrade to
+# "no disabled apps" instead of producing no output at all.
+printf '{"rules": ["firefox"]}' >"$T/rules.json"
+run_interp "$ROOT/backend/sample-json.sh" >"$T/bad-rules.json" 2>"$T/bad-rules.err"
+check_eq "rules: sample-json survives non-dict rule entries" "0" "$?"
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["disabled"] == [], d' "$T/bad-rules.json"
+check_eq "rules: non-dict entries degrade to no disabled apps" "0" "$?"
+printf '{"rules": {"firefox": 1}}' >"$T/rules.json"
+run_interp "$ROOT/backend/sample-json.sh" >"$T/bad-rules.json" 2>/dev/null
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["disabled"] == [], d' "$T/bad-rules.json"
+check_eq "rules: non-list rules degrade to no disabled apps" "0" "$?"
+rm -f "$T/rules.json"
+
 if [ -f "$T/history.db" ]; then
   ok "collect: wrote to the isolated data directory only"
 else

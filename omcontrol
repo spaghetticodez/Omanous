@@ -404,8 +404,18 @@ do_rules() {
   fi
   python3 -I - "$rules" <<'PY'
 import json, sys
-data = json.load(open(sys.argv[1]))
-rules = data.get("rules", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+try:
+    with open(sys.argv[1], encoding="utf-8") as fh:
+        data = json.load(fh)
+except (OSError, ValueError):
+    print("rules file is not valid JSON: %s" % sys.argv[1], file=sys.stderr)
+    sys.exit(1)
+if not isinstance(data, dict) or not isinstance(data.get("rules"), list) \
+        or not all(isinstance(r, dict) for r in data["rules"]):
+    print("rules file is invalid: expected an object with a rules list of objects",
+          file=sys.stderr)
+    sys.exit(1)
+rules = data["rules"]
 if not rules:
     print("No rules.")
 for r in rules:

@@ -132,19 +132,23 @@ fi
 [ -z "$RX_KBS" ] && RX_KBS=0
 [ -z "$TX_KBS" ] && TX_KBS=0
 
-# Disabled app names from rules.json.
+# Disabled app names from rules.json. Shape errors (non-dict entries, a
+# non-list "rules") degrade to no disabled apps: the window must keep
+# refreshing instead of getting no output at all.
 DISABLED=$(
-  python3 -I - "$RULES" <<'PY'
+  python3 -I - "$RULES" <<'PY' 2>/dev/null
 import json, sys
 try:
-    d = json.load(open(sys.argv[1]))
+    with open(sys.argv[1], encoding="utf-8") as f:
+        d = json.load(f)
+    rules = d.get("rules", []) if isinstance(d, dict) else []
+    names = [r["pattern"] for r in rules
+             if isinstance(r, dict) and r.get("kind") == "app"
+             and r.get("action") == "disable" and r.get("enabled")
+             and isinstance(r.get("pattern"), str)]
+    print(json.dumps(sorted(set(names))))
 except Exception:
-    print("[]"); sys.exit()
-names = [r.get("pattern", "") for r in d.get("rules", [])
-         if r.get("kind") == "app" and r.get("action") == "disable" and r.get("enabled")
-         and r.get("pattern")]
-import json as j
-print(j.dumps(names))
+    print("[]")
 PY
 )
 
@@ -201,7 +205,7 @@ def norm(n):
 
 mnorm = {norm(k): v for k, v in meta.items()}
 
-disabled = json.loads(os.environ.get("OMC_DISABLED", "[]"))
+disabled = json.loads(os.environ.get("OMC_DISABLED") or "[]")
 
 # ---- current permission badges (from privacy_state.json: dev|pid|name)
 perms = defaultdict(list)
