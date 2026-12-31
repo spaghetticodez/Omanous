@@ -7,6 +7,7 @@ Output: {"name": <name>, "pids": [ {pid, ppid, user, uid, state, state_label,
         threads, rss_mb, vsize_mb, vmpeak_mb, cpu_s, elapsed_s, cmdline,
         exe, cwd, fds, unit}, ... ]}  (sorted by pid, capped at 25)
 """
+import importlib.util
 import json
 import os
 import pwd
@@ -19,6 +20,26 @@ STATE_LABEL = {
     "R": "running", "S": "sleeping", "D": "disk wait", "Z": "zombie",
     "T": "stopped", "t": "stopped", "X": "dead", "I": "idle",
 }
+
+
+def _safe_command():
+    """app-meta.py safe_command, loaded by path (its name has a hyphen).
+
+    Reuse, don't copy: the sanitization rules for what may be shown or
+    stored from a command line live in exactly one place.
+    """
+    try:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "app-meta.py")
+        spec = importlib.util.spec_from_file_location("app_meta", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.safe_command
+    except Exception:
+        return None
+
+
+SAFE_COMMAND = _safe_command()
 
 
 def status(pid):
@@ -140,7 +161,12 @@ def main():
         }
         try:
             with open("/proc/%d/cmdline" % pid) as f:
-                entry["cmdline"] = f.read().replace("\0", " ").strip()
+                argv = [a for a in f.read().split("\0") if a]
+            # Never show raw argv: it carries tokens, passwords and URLs
+            # with credentials. Program name (and, for interpreters, the
+            # script/module basename) only, as in app_meta.
+            entry["cmdline"] = (SAFE_COMMAND(argv) if SAFE_COMMAND
+                                else os.path.basename(argv[0]) if argv else "")
         except OSError:
             pass
         for key, path in (("exe", "exe"), ("cwd", "cwd")):
