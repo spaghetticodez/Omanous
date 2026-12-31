@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""OmaControl resolved-alert-thresholds CLI.
+"""Omanous resolved-alert-thresholds CLI.
 
 Print the active resource alert configuration for the shell collectors so they
 never hardcode thresholds:

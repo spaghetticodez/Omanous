@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""OmaControl shared preference store.
+"""Omanous shared preference store.
 
 flock-serialized, schema-validated, fsync'd atomic read/write of the bar-stats
 preference file shared by the bar widget and the app window. Both components
@@ -98,7 +98,7 @@ def schema_ok(d):
                 return False
     if "mode" in d and d["mode"] not in ("name", "none"):
         return False
-    for k in ("barShowBell", "showBuyButton", "perProcNet", "residentCollector"):
+    for k in ("barShowBell", "perProcNet", "residentCollector"):
         if k in d and not isinstance(d[k], (bool, int)):
             return False
     return True

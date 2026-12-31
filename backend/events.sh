@@ -1,7 +1,7 @@
 #!/bin/sh
 SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SELF_DIR/bootstrap.sh"
-# OmaControl events — persistent audit-log interface.
+# Omanous events — persistent audit-log interface.
 # Usage: events.sh list [--limit N]|unread|read|delete <id> [event|privacy]|read-all|clear
 DATA_DIR="${OMCONTROL_DATA_DIR:-$HOME/.local/share/omcontrol}"
 DB="${OMCONTROL_DB:-$DATA_DIR/history.db}"

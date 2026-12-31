@@ -18,8 +18,6 @@ BarWidget {
   property var barStats: ["cpu", "cputemp"]
   property string barStatMode: "name"
   property bool barShowBell: true
-  // Not used by the bar itself; kept so a save from the bar preserves it.
-  property bool barShowBuyButton: true
   property int unreadCount: 0
   property string bellColorToken: "dim"
 
@@ -354,7 +352,6 @@ BarWidget {
   function applyBarPrefs(parsed) {
     if (!parsed) return
     if (parsed.barShowBell !== undefined) root.barShowBell = parsed.barShowBell === true
-    if (parsed.showBuyButton !== undefined) root.barShowBuyButton = parsed.showBuyButton !== false
     // Only the file sets this; the Settings tab's own copy does not carry it.
     if (parsed.residentCollector !== undefined) root.residentCollector = parsed.residentCollector === true
     if (Array.isArray(parsed)) {

@@ -185,9 +185,4 @@ Omanous is built on **OmaControl** by **Davedes83**:
 The idea, the design and most of the interface are his. Thank you for
 making it and for sharing it under the MIT license.
 
-If you like this plugin, ♥️ the original OmaControl on the Omarchy
-Marketplace and support its author:
-
-<a href='https://ko-fi.com/O3N726LJT4' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi5.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
-
 MIT license.

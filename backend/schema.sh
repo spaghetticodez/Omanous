@@ -1,5 +1,5 @@
 #!/bin/sh
-# OmaControl schema helpers — versioned DDL plus idempotent repair for the
+# Omanous schema helpers — versioned DDL plus idempotent repair for the
 # plugin's SQLite history database.
 #
 # Sourced by backend/collect.sh (as rendered by the plugin's own /bin/sh

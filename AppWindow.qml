@@ -7,7 +7,7 @@ import qs.Commons
 import qs.Ui
 import "Model.js" as Model
 
-// OmaControl standalone app window (theme-aware). Shown via IPC openApp/closeApp.
+// Omanous standalone app window (theme-aware). Shown via IPC openApp/closeApp.
 //
 // Tabs: Activity (live metric pills, zoomable history graph with hover tooltip +
 // click-to-drill, mini range selector, process list with search + sparklines),
@@ -911,28 +911,21 @@ PanelWindow {
     var list = (root.barPrefs.stats || []).slice()
     var i = list.indexOf(id)
     if (i >= 0) list.splice(i, 1); else list.push(id)
-    root.barPrefs = { stats: list, mode: root.barPrefs.mode || "name", barShowBell: root.barPrefs.barShowBell !== false, showBuyButton: root.barPrefs.showBuyButton !== false }
+    root.barPrefs = { stats: list, mode: root.barPrefs.mode || "name", barShowBell: root.barPrefs.barShowBell !== false }
     root.saveBarPrefs({ stats: list })
   }
   function setBarPrefMode(m) {
     if (m !== "name" && m !== "none") return
-    root.barPrefs = { stats: root.barPrefs.stats || [], mode: m, barShowBell: root.barPrefs.barShowBell !== false, showBuyButton: root.barPrefs.showBuyButton !== false }
+    root.barPrefs = { stats: root.barPrefs.stats || [], mode: m, barShowBell: root.barPrefs.barShowBell !== false }
     root.saveBarPrefs({ mode: m })
   }
   function resetBarPrefs() {
-    root.barPrefs = { stats: ["cpu", "cputemp"], mode: "name", barShowBell: true, showBuyButton: true }
+    root.barPrefs = { stats: ["cpu", "cputemp"], mode: "name", barShowBell: true }
     root.saveBarPrefs(root.barPrefs)
   }
   function setBarShowBell(on) {
-    root.barPrefs = { stats: root.barPrefs.stats || [], mode: root.barPrefs.mode || "name", barShowBell: !!on, showBuyButton: root.barPrefs.showBuyButton !== false }
+    root.barPrefs = { stats: root.barPrefs.stats || [], mode: root.barPrefs.mode || "name", barShowBell: !!on }
     root.saveBarPrefs({ barShowBell: !!on })
-  }
-  function setShowBuyButton(on) {
-    root.barPrefs = { stats: root.barPrefs.stats || [], mode: root.barPrefs.mode || "name", barShowBell: root.barPrefs.barShowBell !== false, showBuyButton: !!on }
-    root.saveBarPrefs({ showBuyButton: !!on })
-  }
-  function openBuyMeACoffee() {
-    Qt.openUrlExternally("https://ko-fi.com/davedes")
   }
   function saveBarPrefs(changes) {
     Model.queuePrefs(barPrefsSaveProc, changes)
@@ -1318,7 +1311,7 @@ PanelWindow {
           var parsed = JSON.parse(root.capText(text))
           if (Array.isArray(parsed)) root.barPrefs = { stats: parsed, mode: root.barPrefs.mode || "name" }
           else if (parsed) root.barPrefs = { stats: parsed.stats || root.barPrefs.stats, mode: ["name","none"].indexOf(parsed.mode) >= 0 ? parsed.mode : "name" }
-          root.barPrefs = { stats: root.barPrefs.stats || [], mode: root.barPrefs.mode || "name", barShowBell: parsed.barShowBell !== false, showBuyButton: parsed.showBuyButton !== false }
+          root.barPrefs = { stats: root.barPrefs.stats || [], mode: root.barPrefs.mode || "name", barShowBell: parsed.barShowBell !== false }
         } catch (e) {}
         root.barPrefsLoaded = true
       }
@@ -3015,129 +3008,6 @@ PanelWindow {
               }
             }
 
-            // ---- Support / Buy Me a Coffee (same pattern as the mouse &
-            // keybind settings plugin; hidden via the toggle below).
-            PanelSeparator {
-              width: parent.width
-              foreground: root.fg
-            }
-
-            PanelSectionHeader {
-              text: "SUPPORT"
-              foreground: root.fg
-              fontFamily: root.contentFontFamily
-            }
-
-            Rectangle {
-              visible: root.barPrefs.showBuyButton !== false
-              width: parent.width
-              height: Style.space(50)
-              radius: Style.space(12)
-              color: donateRowHover.containsMouse ? Qt.rgba(root.dim2.r, root.dim2.g, root.dim2.b, 0.14) : Qt.rgba(root.dim2.r, root.dim2.g, root.dim2.b, 0.07)
-              Row {
-                anchors.fill: parent
-                anchors.margins: Style.space(8)
-                spacing: Style.space(8)
-                Image {
-                  id: kofiImage
-                  visible: kofiImage.status !== Image.Error
-                  width: 143
-                  height: 36
-                  anchors.verticalCenter: parent.verticalCenter
-                  sourceSize.height: 72
-                  fillMode: Image.PreserveAspectFit
-                  smooth: true
-                  mipmap: true
-                  // A QML Image fetches its source even while hidden, so
-                  // only point it at Ko-fi once the prefs are read and the
-                  // button is on: switched off means no request at all.
-                  source: root.barPrefsLoaded && root.barPrefs.showBuyButton !== false ? "https://storage.ko-fi.com/cdn/kofi5.png?v=6" : ""
-                }
-                Rectangle {
-                  visible: kofiImage.status === Image.Error || kofiImage.status === Image.Null || kofiImage.status === Image.Loading
-                  width: 143
-                  height: 36
-                  radius: Style.space(12)
-                  color: "transparent"
-                  border.width: 1
-                  border.color: root.dim1
-                  Text {
-                    anchors.centerIn: parent
-                    text: "☕ Buy Me a Coffee"
-                    color: "#FF813F"
-                    font.family: root.contentFontFamily
-                    font.pixelSize: Style.font.caption
-                    font.bold: true
-                  }
-                }
-                Text {
-                  width: parent.width - Style.space(180)
-                  elide: Text.ElideRight
-                  text: "Donate a coffee to support OmaControl"
-                  color: root.fg
-                  font.family: root.contentFontFamily
-                  font.pixelSize: Style.font.caption
-                  anchors.verticalCenter: parent.verticalCenter
-                }
-              }
-              MouseArea {
-                id: donateRowHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.openBuyMeACoffee()
-              }
-            }
-
-            Rectangle {
-              width: parent.width
-              height: Style.space(42)
-              radius: Style.space(12)
-              color: Qt.rgba(root.dim2.r, root.dim2.g, root.dim2.b, 0.07)
-              Row {
-                anchors.fill: parent
-                anchors.margins: Style.space(8)
-                spacing: Style.space(8)
-                Text {
-                  text: "\uf7b6"
-                  color: root.barPrefs.showBuyButton !== false ? root.accent : root.dim1
-                  font.family: root.contentFontFamily
-                  font.pixelSize: Style.font.body
-                  anchors.verticalCenter: parent.verticalCenter
-                }
-                Text {
-                  width: parent.width - Style.space(70)
-                  elide: Text.ElideRight
-                  text: "Show the Buy Me a Coffee button"
-                  color: root.fg
-                  font.family: root.contentFontFamily
-                  font.pixelSize: Style.font.caption
-                  anchors.verticalCenter: parent.verticalCenter
-                }
-                Rectangle {
-                  width: Style.space(46); height: Style.space(22); radius: Style.space(11)
-                  border.width: 1
-                  border.color: root.barPrefs.showBuyButton !== false ? root.accent : root.dim1
-                  color: (buyCoffeeHover.containsMouse || root.barPrefs.showBuyButton !== false) ? root.accentSoft : "transparent"
-                  Text {
-                    textFormat: Text.PlainText
-                    anchors.centerIn: parent
-                    text: root.barPrefs.showBuyButton !== false ? "ON" : "OFF"
-                    color: root.barPrefs.showBuyButton !== false ? root.accent : root.dim1
-                    font.family: root.contentFontFamily
-                    font.pixelSize: Style.font.caption
-                    font.bold: true
-                  }
-                  MouseArea {
-                    id: buyCoffeeHover
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.setShowBuyButton(root.barPrefs.showBuyButton === false)
-                  }
-                }
-              }
-            }
             }
           }
         }

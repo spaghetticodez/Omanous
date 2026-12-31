@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""OmaControl resident sampler: one collector tick per request, on pipes.
+"""Omanous resident sampler: one collector tick per request, on pipes.
 
 Optional replacement for starting `collect.sh` once per poll. The bar keeps
 this process alive and writes "tick\\n" to its stdin; each request runs the

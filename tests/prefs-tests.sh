@@ -112,16 +112,16 @@ with open(str(p) + '.lock', 'a') as lock:
         raise AssertionError('setter ignored the lock')
     except subprocess.TimeoutExpired:
         pass
-    p.write_text('{"mode":"none","showBuyButton":false,"extra":42}')
+    p.write_text('{"mode":"none","perProcNet":false,"extra":42}')
 assert child.wait(timeout=5) == 0
-assert json.loads(p.read_text()) == dict(mode='none', showBuyButton=False, extra=42, barShowBell=False)
+assert json.loads(p.read_text()) == dict(mode='none', perProcNet=False, extra=42, barShowBell=False)
 PY
 check_eq "bell: read under lock, preserve concurrent fields and opt-out" 0 "$?"
 printf '{"mode":"name"}' | python3 "$PREFS" merge "$P" >/dev/null
 check_eq "merge: valid field patch accepted" 0 "$?"
 printf '{"mode":"bogus"}' | python3 "$PREFS" merge "$P" >/dev/null 2>&1
 check_eq "merge: invalid patch rejected" 2 "$?"
-python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == dict(mode="name",showBuyButton=False,extra=42,barShowBell=False)' "$P"
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == dict(mode="name",perProcNet=False,extra=42,barShowBell=False)' "$P"
 check_eq "merge: no stale full-document replacement" 0 "$?"
 # The collector engine switch: a strict boolean, kept by unrelated edits.
 printf '{"residentCollector":"yes"}' | python3 "$PREFS" merge "$P" >/dev/null 2>&1

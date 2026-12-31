@@ -1,5 +1,5 @@
 #!/bin/sh
-# OmaControl protected-process check, sourced by app-action.sh.
+# Omanous protected-process check, sourced by app-action.sh.
 #
 # is_protected NAME -> exit 0 when NAME matches a pattern in protected-names.
 # Fails closed: an unreadable list protects everything. Callers set SELF_DIR

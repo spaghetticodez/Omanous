@@ -1,7 +1,7 @@
 #!/bin/sh
 SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SELF_DIR/bootstrap.sh"
-# OmaControl enforcement engine — reads rules.json and enforces persistent rules.
+# Omanous enforcement engine — reads rules.json and enforces persistent rules.
 # Usage: enforce.sh [--dry-run] [--apps]
 #   kind=app,     action=disable -> kill any matching process (kill-on-launch)
 #   kind=service, action=disable -> systemctl --user mask the unit (persistent)
@@ -51,7 +51,7 @@ log_block() {
   pid="$1"
   name="$2"
   pattern="$3"
-  printf 'event\t%s\tpublisher_block\t%s\tOmaControl\tBlocked forbidden app: %s (%s)\t0\n' \
+  printf 'event\t%s\tpublisher_block\t%s\tOmanous\tBlocked forbidden app: %s (%s)\t0\n' \
     "$NOW" "$name" "$name" "$pattern" >>"$LFILE"
 }
 

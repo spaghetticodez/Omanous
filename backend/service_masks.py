@@ -81,7 +81,7 @@ def reconcile(wanted, protected, dry, done, errors):
                                          unit], text=True).strip()
         if not dry:
             if load == "masked" and unit not in owned:
-                error(unit, "already masked outside OmaControl")
+                error(unit, "already masked outside Omanous")
                 continue
             if state not in ("active", "inactive", "failed"):
                 error(unit, "unknown or transitional activity state")

@@ -1,6 +1,6 @@
 #!/bin/sh
-# OmaControl continuous sampler — keeps the history database filled even when
-# no OmaControl UI is open. Runs collect.sh on an adaptive cadence and
+# Omanous continuous sampler — keeps the history database filled even when
+# no Omanous UI is open. Runs collect.sh on an adaptive cadence and
 # re-applies enforcement + privacy checks roughly every ~15s.
 # Managed by the omcontrol-collect systemd --user service.
 #

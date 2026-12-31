@@ -46,7 +46,7 @@ check_eq "name: the manifest shows the same name twice" 2 \
   "$(grep -c -E "\"(name|displayName)\": \"$name\"" "$DIR/../manifest.json")"
 check_eq "name: the plugin id did not change" 1 \
   "$(grep -c '"id": "davedes.omcontrol"' "$DIR/../manifest.json")"
-check_eq "name: no window or bar string still says OmaControl, except the author's donation line" 1 \
+check_eq "name: no window or bar string still says OmaControl" 0 \
   "$(grep -c '"[^"]*OmaControl[^"]*"' "$window" "$widget" | awk -F: '{ n += $2 } END { print n }')"
 check_eq "name: both python senders use it" 2 \
   "$(cat "$DIR/../backend/diagnostics.py" "$DIR/../backend/sql-ins.py" | grep -c -E "['\"]-a['\"], ['\"]${name}['\"]")"
@@ -147,7 +147,7 @@ const Model = {};
 vm.runInNewContext(fs.readFileSync(process.argv[4], 'utf8').replace(/^\.pragma library/m, ''), Model);
 for (const [file, setters] of [[2, ['setBarShowBell', 'setBarPrefMode']], [3, ['setBarStats', 'setBarStatMode']]]) {
   const src = fs.readFileSync(process.argv[file], 'utf8');
-  const root = {barPrefs:{stats:['cpu'], showBuyButton:false}, runBackend:()=>assert.fail('duplicate writer')};
+  const root = {barPrefs:{stats:['cpu']}, runBackend:()=>assert.fail('duplicate writer')};
   const proc = {pending:'', running:false, stdinEnabled:true, write(s) { this.sent = s; }};
   const ctx = {root, Model, barPrefsSaveProc:proc, barStatsSaveProc:proc};
   for (const name of ['saveBarPrefs', ...setters]) {

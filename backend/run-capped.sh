@@ -1,5 +1,5 @@
 #!/bin/sh
-# OmaControl stdout guard.
+# Omanous stdout guard.
 #
 # Every collector helper that is launched by the QML bar/widget layer or by
 # omcontrol-poll.sh is run through this wrapper. It enforces:

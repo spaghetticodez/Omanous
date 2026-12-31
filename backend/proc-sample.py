@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""OmaControl live process sampler: top processes by *current* CPU.
+"""Omanous live process sampler: top processes by *current* CPU.
 
 `ps -o pcpu` is CPU time divided by process lifetime, so a process that just
 spiked ranks low and one that was busy hours ago ranks high. This samples

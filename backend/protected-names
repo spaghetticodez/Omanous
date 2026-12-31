@@ -1,4 +1,4 @@
-# Processes OmaControl must never stop, pause, kill or block: killing any of
+# Processes Omanous must never stop, pause, kill or block: killing any of
 # them ends the desktop session, audio, the lock screen, the portals or
 # remote access. One shell glob per line (comm names are cut to 15
 # characters, so long names end in *). Read by backend/protected.sh
