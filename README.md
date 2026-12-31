@@ -6,14 +6,10 @@ and alerts when an app uses your camera, microphone or location.
 
 ![Omanous: the Activity tab with live charts, the Health chip and the process list](preview.png)
 
-This is a fork of [Davedes83/OmaControl](https://github.com/Davedes83/OmaControl)
-with performance, privacy and accuracy fixes and a hardware health panel
-(see below). Thanks to Davedes83 for the original.
-
-**Tested on Omarchy 4.6.3** (2026-12-24). Renamed from OmaControl in 1.1.0.
-The plugin ID (`davedes.omcontrol`), the `omcontrol` command and the data
-folder are unchanged, so updates keep working. Fixes from upstream are
-backported selectively.
+**Tested on Omarchy 4.6.3** (2026-12-24). The plugin ID
+(`davedes.omcontrol`), the `omcontrol` command and the data folder are
+unchanged, so updates keep working. Fixes from upstream are backported
+selectively.
 
 ## Install
 
@@ -87,7 +83,8 @@ on purpose at low temperature. `omcontrol status --json` lists each fan
 under `fans`. Without a sensor driver the panel has no Fans section. To name
 a fan,
 add `fanNames` to `barstats.json`, keyed by sensor chip and channel:
-`printf '{"fanNames":{"nct6687/2":"Pump"}}' | backend/prefs.py merge`.
+`printf '{"fanNames":{"nct6687/2":"Pump"}}' |
+  python3 ~/.config/omarchy/plugins/davedes.omcontrol/backend/prefs.py merge`.
 A fan that must never stop, such as a pump, can be listed in `fanCritical`
 (`{"fanCritical":["nct6687/2"]}`): when it stops the chip turns red, an
 event is logged and one critical notification is raised (none when alerts
