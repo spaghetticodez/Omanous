@@ -196,8 +196,13 @@ def load_alert_prefs(path):
     d.setdefault("enabled", True)
     d.setdefault("types", {})
     d.setdefault("charts", {})
+    shape_bad = False
+    for key in ("types", "charts"):
+        if not isinstance(d.get(key), dict):
+            d[key] = {}
+            shape_bad = True
     profile = alert_profile(d)
-    changed = d.get("profile", PROFILE_DEFAULT) != profile
+    changed = shape_bad or d.get("profile", PROFILE_DEFAULT) != profile
     d["profile"] = profile
     d["thresholds"] = threshold_overrides(d)
     changed = _normalize_types(d, changed)
@@ -205,6 +210,9 @@ def load_alert_prefs(path):
 
 
 def _normalize_types(d, changed):
+    if not isinstance(d.get("types"), dict):
+        d["types"] = {}
+        return True
     for t, v in list((d["types"] or {}).items()):
         n = normalize_mode(v, t)
         if n != v:

@@ -87,7 +87,8 @@ def _alert_prefs():
 
 
 def alert_mode(sens, prefs):
-    v = (prefs.get("types") or {}).get(sens)
+    types = prefs.get("types") if isinstance(prefs, dict) else None
+    v = types.get(sens) if isinstance(types, dict) else None
     return normalize_mode(v, sens)
 
 

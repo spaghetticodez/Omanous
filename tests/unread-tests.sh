@@ -124,4 +124,8 @@ check_eq "events: delete one ordinary row" ok "$(events delete 2 event)"
 check_eq "events: same ID in the other source survives" \
   'event:1:1 privacy:1:1 privacy:2:1 privacy:3:1' "$(feed)"
 
+sqlite3 "$OMCONTROL_DB" "INSERT INTO events (ts, type, app, msg) VALUES (400, 'app_launch', 'z', 'x');"
+printf '%s\n' '{"enabled": true, "types": ["x"]}' >"$OMCONTROL_ALERT_PREFS"
+check_eq "unread: non-dict types degrade to no matches" '{"count": 0, "color": "dim"}' "$(run)"
+
 finish

@@ -131,4 +131,18 @@ assert d['profile'] == 'severe' and d['thresholds']['gpu_pct'] == 73
 PY
 check_eq "alert writers: lock covers migration, load, update and rename" 0 "$?"
 
+# Non-dict types/charts must degrade to empty maps, not crash.
+printf '%s\n' '{"enabled": true, "types": [], "charts": "no"}' >"$P"
+run_interp "$AP" get >"$T/badshape.json" 2>"$T/badshape.err"
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["types"] == {} and d["charts"] == {}, d' "$T/badshape.json"
+check_eq "non-dict types/charts: get degrades to empty maps" "0" "$?"
+check_run "non-dict types/charts: set recovers" run_interp "$AP" set "New App Launch" toast
+
+# sql-ins.py reads the same file raw: a bad shape must not drop the batch.
+printf '%s\n' '{"enabled": true, "types": ["x"]}' >"$P"
+printf 'event\t1\tapp_launch\tfirefox\t\tlaunched\t0\n' | OMCONTROL_DB="$T/sqlins.db" python3 "$ROOT/backend/sql-ins.py"
+check_eq "sql-ins: non-dict types does not fail the batch" "0" "$?"
+check_eq "sql-ins: event stored despite bad prefs shape" "1" \
+  "$(sqlite3 "$T/sqlins.db" "SELECT count(*) FROM events;")"
+
 finish

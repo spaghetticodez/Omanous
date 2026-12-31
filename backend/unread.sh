@@ -51,7 +51,7 @@ except Exception:
 if not isinstance(prefs, dict) or not alerts_enabled(prefs):
     print(json.dumps({"count": 0, "color": "dim"}))
     raise SystemExit
-types = prefs.get("types", {})
+types = prefs.get("types") if isinstance(prefs.get("types"), dict) else {}
 # DB "type"/"device" -> alert sensitivity label is shared via omc_prefs
 # (same table sql-ins.py uses for toast gating).
 # Map sensitivity label → chart color token (matches HistoryGraph.evColor).
